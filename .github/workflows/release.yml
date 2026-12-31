@@ -11,7 +11,6 @@ permissions:
 
 jobs:
   publish:
-    name: Publish ${{ matrix.platform }}
     runs-on: ${{ matrix.platform }}
     strategy:
       fail-fast: false
@@ -20,11 +19,9 @@ jobs:
           - platform: macos-latest
             target: aarch64-apple-darwin
             args: --target aarch64-apple-darwin
-            fetch_cmd: bash scripts/fetch_mosdns.sh
           - platform: windows-latest
             target: x86_64-pc-windows-msvc
             args: ''
-            fetch_cmd: pwsh -NoProfile -File scripts/fetch_mosdns.ps1
 
     steps:
       - name: Checkout
@@ -51,9 +48,13 @@ jobs:
         with:
           workspaces: src-tauri
 
-      - name: Fetch mosdns sidecar
-        run: ${{ matrix.fetch_cmd }}
-        shell: ${{ matrix.platform == 'windows-latest' && 'pwsh' || 'bash' }}
+      - name: Fetch mosdns sidecar (macOS)
+        if: matrix.platform == 'macos-latest'
+        run: bash scripts/fetch_mosdns.sh
+
+      - name: Fetch mosdns sidecar (Windows)
+        if: matrix.platform == 'windows-latest'
+        run: pwsh -NoProfile -File scripts/fetch_mosdns.ps1
 
       - name: Build & publish draft release
         uses: tauri-apps/tauri-action@v0
