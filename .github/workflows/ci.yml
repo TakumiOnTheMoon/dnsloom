@@ -29,7 +29,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+        with:
+          # 本仓库使用 sha256 object format，走完整 fetch 避免按单个 sha 拉取失败
+          fetch-depth: 0
 
       - name: Setup Node 20
         uses: actions/setup-node@v4
