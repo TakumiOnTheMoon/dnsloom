@@ -232,14 +232,20 @@ impl Supervisor {
         let _ = join.join();
     }
 
-    /// 广播状态给前端（事件 `dnsloom://service-status`），并同步更新托盘状态行
+    /// 广播状态给前端（事件 `dnsloom://service-status`），并同步刷新托盘状态行 / 启停项 / Tooltip
     async fn emit_status(&self, app: &AppHandle) {
         let status = self.status().await;
         let _ = app.emit("dnsloom://service-status", &status);
 
-        // 同步托盘状态行文本：状态：运行中 (127.0.0.1:5335) / 状态：已停止
+        // 同步托盘：状态行文案 + 启停项文案 + Tooltip
         if let Some(holder) = app.try_state::<crate::TrayStatusItem>() {
             let _ = holder.item.set_text(crate::core::tray_status_text(&status));
+            let _ = holder
+                .toggle
+                .set_text(crate::core::tray_toggle_text(&status));
+            let _ = holder
+                .tray
+                .set_tooltip(Some(crate::core::tray_tooltip_text(&status)));
         }
     }
 

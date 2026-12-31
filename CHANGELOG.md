@@ -6,6 +6,12 @@
 
 ## [Unreleased]
 
+_暂无。_
+
+## [0.2.0] - 2026-12-31
+
+v0.2.0：Apple Liquid Glass UI 设计系统、GeoSite 规则集与防泄漏分流、开机自启与配置备份，以及托盘体验打磨。
+
 ### Added
 
 - **开机自启**：接入 `tauri-plugin-autostart`，新增 `get_autostart_enabled` / `set_autostart_enabled` 命令；
@@ -27,6 +33,9 @@
   规则文件缺失时**优雅降级**（跳过 `domain_set` + YAML 顶部注释），不影响服务启动。
 - `LeakProtection` 新增 `use_geosite_rules` / `ruleset_mirror`（均带 `#[serde(default)]`，旧配置与备份零报错）。
 - 前端新增 `RulesetCard.vue`（玻璃态状态卡：开关、两个规则文件状态、镜像输入、一键更新 / 清空），挂载在「防泄漏策略」页。
+- **托盘体验打磨**：左键点击托盘图标在「隐藏 ↔ 显示并聚焦」间切换；Tooltip 随服务状态动态同步
+  （`DnsLoom — 运行中 (127.0.0.1:5335 | PID 12345)` / `已停止` / `启动中...` / `错误（请打开主窗口查看）`）；
+  启停菜单项文案随状态在「启动服务 / 停止服务」间切换；退出前先 `supervisor.stop()` 再 `exit(0)`。
 
 ### Changed
 

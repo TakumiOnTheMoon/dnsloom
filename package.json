@@ -1,7 +1,7 @@
 {
   "name": "dnsloom",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "description": "DnsLoom - 上层 DNS 路由与防泄漏桌面应用",
   "scripts": {

@@ -1,6 +1,6 @@
 [package]
 name = "dnsloom"
-version = "0.1.0"
+version = "0.2.0"
 description = "DnsLoom - 上层 DNS 路由与防泄漏桌面应用"
 authors = ["TakumiOnTheMoon"]
 license = "MIT"

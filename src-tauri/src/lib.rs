@@ -6,8 +6,11 @@ pub mod core;
 pub mod models;
 
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
-use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
+use tauri::tray::{MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent};
 use tauri::{Manager, WindowEvent};
+
+/// 托盘图标 ID
+pub const TRAY_ID: &str = "dnsloom-tray";
 
 /// 托盘菜单项的固定 ID
 const MENU_STATUS: &str = "dnsloom://menu/status";
@@ -16,9 +19,11 @@ const MENU_TOGGLE: &str = "dnsloom://menu/toggle";
 const MENU_RESTART: &str = "dnsloom://menu/restart";
 const MENU_QUIT: &str = "dnsloom://menu/quit";
 
-/// 托盘状态行菜单项的持有者（供 supervisor 在状态变化时刷新文本）
+/// 托盘状态行 / 启停项 / 图标句柄的持有者（供 supervisor 在状态变化时刷新文案与 Tooltip）
 pub struct TrayStatusItem {
     pub item: MenuItem<tauri::Wry>,
+    pub toggle: MenuItem<tauri::Wry>,
+    pub tray: TrayIcon<tauri::Wry>,
 }
 
 /// 应用运行入口，由 main.rs 调用。
@@ -123,16 +128,12 @@ pub fn run() {
 fn setup_tray(app: &tauri::App) -> tauri::Result<()> {
     let status_item = MenuItem::with_id(app, MENU_STATUS, "状态：已停止", false, None::<&str>)?;
     let show_item = MenuItem::with_id(app, MENU_SHOW, "显示主窗口", true, None::<&str>)?;
-    let toggle_item = MenuItem::with_id(app, MENU_TOGGLE, "启动 / 停止服务", true, None::<&str>)?;
+    let toggle_item = MenuItem::with_id(app, MENU_TOGGLE, "启动服务", true, None::<&str>)?;
     let restart_item = MenuItem::with_id(app, MENU_RESTART, "重启服务", true, None::<&str>)?;
     let quit_item = MenuItem::with_id(app, MENU_QUIT, "退出 DnsLoom", true, None::<&str>)?;
     let sep = PredefinedMenuItem::separator(app)?;
 
-    // 交给全局状态持有，supervisor 状态变化时会刷新这一行的文本
-    app.manage(TrayStatusItem {
-        item: status_item.clone(),
-    });
-
+    // 交给全局状态持有：supervisor 状态变化时会刷新状态行 / 启停项文案与托盘 Tooltip
     let menu = Menu::with_items(
         app,
         &[
@@ -150,9 +151,9 @@ fn setup_tray(app: &tauri::App) -> tauri::Result<()> {
         .cloned()
         .ok_or_else(|| tauri::Error::AssetNotFound("default_window_icon".into()))?;
 
-    TrayIconBuilder::with_id("dnsloom-tray")
+    let tray = TrayIconBuilder::with_id(TRAY_ID)
         .icon(icon)
-        .tooltip("DnsLoom")
+        .tooltip("DnsLoom — 已停止")
         .menu(&menu)
         .show_menu_on_left_click(false)
         .on_menu_event(move |app, event| match event.id.as_ref() {
@@ -193,7 +194,7 @@ fn setup_tray(app: &tauri::App) -> tauri::Result<()> {
             _ => {}
         })
         .on_tray_icon_event(|tray, event| {
-            // 左键点击托盘图标 → 显示并聚焦主窗口
+            // 左键点击托盘图标：主窗口可见且聚焦 → 隐藏；否则 → 显示并聚焦
             if let TrayIconEvent::Click {
                 button: MouseButton::Left,
                 button_state: MouseButtonState::Up,
@@ -202,13 +203,26 @@ fn setup_tray(app: &tauri::App) -> tauri::Result<()> {
             {
                 let app = tray.app_handle();
                 if let Some(window) = app.get_webview_window("main") {
-                    let _ = window.unminimize();
-                    let _ = window.show();
-                    let _ = window.set_focus();
+                    let visible = window.is_visible().unwrap_or(false);
+                    let focused = window.is_focused().unwrap_or(false);
+                    if visible && focused {
+                        let _ = window.hide();
+                    } else {
+                        let _ = window.unminimize();
+                        let _ = window.show();
+                        let _ = window.set_focus();
+                    }
                 }
             }
         })
         .build(app)?;
+
+    // 托盘句柄与菜单项一起交给托管状态，供 supervisor 在状态变化时刷新
+    app.manage(TrayStatusItem {
+        item: status_item.clone(),
+        toggle: toggle_item.clone(),
+        tray,
+    });
 
     Ok(())
 }
