@@ -5,10 +5,10 @@ A cross-platform upstream DNS router & anti-leak desktop studio for Surge, Clash
 DnsLoom 将 **本地/运营商 DNS（`local_isp`）**、**国内 DoH（`domestic_doh`）** 与 **跨境加密 DoH/DoT（`overseas_doh`，可绑定本地代理端口）** 分池管理，通过严格的防抢答与分流策略消除 DNS 泄漏，并一键导出各客户端对接配置。
 
 - 桌面壳与后端：**Tauri v2 + Rust**（零外部运行时依赖）
-- DNS 路由引擎：原生 **MosDNS** 二进制作为 Sidecar，默认监听 `127.0.0.1:5353`（UDP/TCP），**绝不占用系统 53 端口**
+- DNS 路由引擎：原生 **MosDNS** 二进制作为 Sidecar，默认监听 `127.0.0.1:5335`（UDP/TCP），**绝不占用系统 53 端口**
 - 前端：**Vue 3 + TypeScript + Vite**，CSS Design-Token 架构（组件内不硬编码 `#hex`）
 
-> 规范化文档见 [`docs/00_PROJECT_INIT.md`](docs/00_PROJECT_INIT.md)。
+> 规范化文档见 [`docs/00_PROJECT_INIT.md`](docs/00_PROJECT_INIT.md)；工程治理与设计文档见文末「工程文档导航」。
 
 ## 快速开始
 
@@ -43,24 +43,30 @@ pwsh -NoProfile -File scripts/New-DnsloomIcons.ps1
 dnsloom/
 ├── src/                     # Vue 3 + TS 前端
 │   ├── styles/tokens.css    # Design Tokens（唯一颜色/圆角/间距来源，含亮/暗主题）
-│   ├── api/tauri.ts         # invoke() 命令封装
-│   ├── types/dns.ts         # 上游池与路由规则类型
-│   ├── components/StatusCard.vue
-│   ├── App.vue
+│   ├── api/tauri.ts         # invoke() 命令封装（16 个命令）
+│   ├── types/dns.ts         # 上游池 / 路由规则 / 服务状态 / 导出 / 探针类型
+│   ├── components/          # StatusCard / PoolEditor / AntiLeakPanel / YamlPreviewModal
+│   │                        # ExportPanel / LogViewer / SelfTestPanel
+│   ├── App.vue              # 顶部状态栏 + 5 Tab（总览/上游池/防泄漏策略/配置导出/日志与自检）
 │   └── main.ts
 ├── src-tauri/               # Tauri v2 Rust 后端
 │   ├── capabilities/default.json
-│   ├── binaries/            # MosDNS sidecar（.gitignore）
+│   ├── binaries/            # MosDNS sidecar（.gitignore，仅保留 .gitkeep）
 │   ├── icons/
 │   ├── src/{main,lib,config,models}.rs
-│   ├── src/commands/{mod,health}.rs
+│   ├── src/commands/{mod,health,config,service,export,logs,probe,system}.rs
+│   ├── src/core/{mod,mosdns_gen,supervisor,exporters,probe}.rs
 │   ├── Cargo.toml
 │   └── tauri.conf.json
 ├── scripts/
-│   ├── fetch_mosdns.ps1 / .sh
-│   ├── New-DnsloomIcons.ps1
-│   └── New-DnsloomDevCert.ps1
-├── docs/00_PROJECT_INIT.md
+│   ├── fetch_mosdns.ps1 / .sh          # 拉取 MosDNS sidecar
+│   ├── New-DnsloomIcons.ps1            # 生成应用图标
+│   ├── New-DnsloomDevCert.ps1          # 本地自签 TLS 证书
+│   └── verify-*.ps1 / verify-workflows.cjs   # 结构 / 模板 / 探针 / 工作流校验
+├── .github/workflows/{ci.yml,release.yml}
+├── docs/                    # 见「工程文档导航」
+├── AGENT.md                 # AI Agent 协作铁律
+├── CHANGELOG.md
 ├── Caddyfile
 ├── index.html
 ├── package.json
@@ -118,5 +124,18 @@ pwsh -NoProfile -File scripts/verify-probe-logic.ps1        # 探针报文构造
 - Node.js ≥ 20、npm ≥ 10
 - Rust stable ≥ 1.94（`tauri-plugin-shell` 2.6 要求；仅前端开发可不装）
 - macOS 需 Xcode Command Line Tools；Windows 需 WebView2 Runtime（Win11 自带）
+
+## 工程文档导航
+
+| 文档 | 职责 |
+| --- | --- |
+| [`AGENT.md`](AGENT.md) | AI Agent 协作铁律：架构边界、MosDNS v5 实测约束、IPC 契约同步规则、DoD 与安全铁律 |
+| [`docs/PRODUCT_DESIGN.md`](docs/PRODUCT_DESIGN.md) | 产品设计：定位与非目标、5 Tab 信息架构、Design-Token 视觉与交互原则 |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | 研发设计：分层架构、配置/托管/查询三条数据流、16 个 IPC 命令清单、跨平台与安全边界 |
+| [`docs/TESTING.md`](docs/TESTING.md) | 测试策略：L1~L5 验收金字塔、校验脚本清单、发布前冒烟清单 |
+| [`docs/DOCS_AND_RELEASE_POLICY.md`](docs/DOCS_AND_RELEASE_POLICY.md) | 文档同步策略、SemVer 与三处版本号一致性、CHANGELOG 维护规则 |
+| [`docs/00_PROJECT_INIT.md`](docs/00_PROJECT_INIT.md) | 项目初始化规范与 Phase 1~4 实现记录（含 MosDNS 实测结论、sha256 仓库 CI 坑） |
+| [`CHANGELOG.md`](CHANGELOG.md) | 版本变更记录（Keep a Changelog 格式） |
+
 
 
