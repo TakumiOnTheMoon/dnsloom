@@ -215,7 +215,42 @@ bash scripts/fetch_mosdns.sh                                                 # m
 新增：`export_client_config`、`save_export_file`、`read_mosdns_logs`、`clear_mosdns_logs`、`run_dns_self_test`。
 前后端 15 个命令名称已逐一核对一致。
 
-## 7. 环境要求
+## 7. Phase 4 已完成（CI / Release / 目录打开 / Git 推送）
+
+| 模块 | 文件 | 说明 |
+| --- | --- | --- |
+| CI | `.github/workflows/ci.yml` | push(main) / PR / 手动：macOS + Windows 双端 `npm ci + typecheck + build`，拉取 mosdns，`cargo check --all-targets`，clippy 仅报告 |
+| Release | `.github/workflows/release.yml` | `v*` tag 触发：`tauri-apps/tauri-action@v0` 构建 `.dmg` / `.msi` 并创建 Draft Release |
+| 打开目录 | `src-tauri/src/commands/system.rs` | `open_runtime_dir(subdir?)`：白名单 `logs` / `runtime`，macOS `open` / Windows `explorer` / Linux `xdg-open` |
+| 前端 | `src/App.vue` + `src/api/tauri.ts` | 总览页「打开数据目录 / 日志目录 / 运行目录」按钮 + `openRuntimeDir()` 封装 |
+| 打包字段 | `src-tauri/tauri.conf.json` | 补 `bundle.macOS.minimumSystemVersion = "13.0"`；`externalBin` 保持 `binaries/mosdns`（无 triple 后缀） |
+| 托盘状态行 | `src-tauri/src/lib.rs` + `core/supervisor.rs` | 状态变化时同步刷新托盘「状态：运行中 (host:port)」/「已停止」 |
+
+### 7.1 ⚠️ sha256 仓库的 CI 关键坑（已实测踩过）
+
+本仓库使用 **sha256 object format**（`extensions.objectformat=sha256`），在 GitHub Actions 上会踩两个坑：
+
+1. **`actions/checkout@v4` 无法 checkout** —— runner 的 git 报
+   `couldn't find remote ref <64位sha>` + `exit code 128`，且**整个 workflow 表现为 failure 但没有 job steps**（step 全是 skipped）。
+   修复：升级到 **`actions/checkout@v7`** 并设置 **`fetch-depth: 0`**（完整 fetch，避免按单个 sha 拉取）。
+2. **workflow 里的动态表达式会让 GitHub 判定无效**（表现为 run 的 `jobs: []`、workflow 名显示为文件路径）。
+   本仓库改成**每个平台一组静态 step + `if: matrix.platform == '...'`**，不再用 `name: ${{ matrix.x }} (...)` 或 `shell: ${{ ... }}` 这类表达式。
+
+> 结论：`checkout@v7 + fetch-depth: 0` + 静态 job 名 + 按平台拆 step，双端 CI 稳定通过
+> （macOS `cargo check`/`clippy` 与 Windows `cargo check`/`clippy` 全部 success）。
+
+### 7.2 推送与密钥
+
+- Deploy key 私钥**不能带口令**（带口令的私钥在 `BatchMode` 下无法签名，表现为 `Server accepts key` 后紧跟 `Permission denied (publickey)`）。
+  本机已换成无口令密钥 `~/.ssh/id_ed25519_dnsloom`，并在 `~/.ssh/config` 配了 `Host dnsloom` 别名（走 127.0.0.1:1080 代理）。
+- `origin` 指向 `git@dnsloom:TakumiOnTheMoon/dnsloom.git`；推送命令：
+  ```powershell
+  $env:GIT_SSH_COMMAND='ssh -F C:/Users/wuhx/.ssh/config -i C:/Users/wuhx/.ssh/id_ed25519_dnsloom'
+  git push origin main
+  ```
+- 仓库本地已设置 `user.name=TakumiOnTheMoon` / `user.email=takumionthemoon@outlook.com`（与初始 commit 一致）。
+
+## 8. 环境要求
 
 - Node.js ≥ 20、npm ≥ 10
 - Rust stable ≥ 1.94（`tauri-plugin-shell` 2.6 要求；仅前端开发可不装）
