@@ -6,16 +6,15 @@
 
 ## [Unreleased]
 
-### Added
+_暂无。_
 
-- 工程治理基线：`AGENT.md`、`docs/PRODUCT_DESIGN.md`、`docs/ARCHITECTURE.md`、`docs/TESTING.md`、`docs/DOCS_AND_RELEASE_POLICY.md`。
-
-## [0.1.0]
+## [0.1.0] - 2026-12-31
 
 首个可运行版本：完成 Phase 1~4（骨架 → 核心引擎 → 导出/日志/自检 → CI/Release）。
 
 ### Added
 
+- 工程治理基线：`AGENT.md`、`docs/PRODUCT_DESIGN.md`、`docs/ARCHITECTURE.md`、`docs/TESTING.md`、`docs/DOCS_AND_RELEASE_POLICY.md`。
 - **Phase 1 骨架**：Tauri v2 + Vue 3 + Vite 工程结构；`src/styles/tokens.css` Design Tokens（亮/暗双主题）；
   `src/types/dns.ts` 与 `src-tauri/src/models.rs` 一一对应的引擎无关模型；`check_health` 环境探测命令。
 - **Phase 2 核心引擎**：`core/mosdns_gen.rs` 三池防泄漏 YAML 生成器；`core/supervisor.rs` Sidecar 生命周期托管
@@ -43,6 +42,7 @@
 - `check_health` 端口占用归因：区分"系统 mDNS 占用"与"mosdns 正在监听"，避免把 mDNS 误判为服务就绪。
 - MosDNS v5 生成器：`goto` 改为指向 `sequence` 包装插件（`forward_*_seq`），并去掉命中分支后多余的 `accept`。
 - 跨境池 `socks5` 字段归一化为 `host:port`（去掉 `socks5://` 前缀）。
+- `release.yml` 去除动态 job `name` / `shell` 表达式（改为静态 job 名 + 按平台拆 fetch step），修复 GitHub 无法解析该 workflow 导致发布无法出包的问题。
 
 ### Security
 
