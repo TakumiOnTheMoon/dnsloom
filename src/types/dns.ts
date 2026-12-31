@@ -84,6 +84,8 @@ export interface DnsConfig {
   leakProtection: LeakProtection;
   /** 日志级别 */
   logLevel: 'error' | 'warn' | 'info' | 'debug';
+  /** 应用启动时是否自动拉起 DNS 服务（v0.2.0 新增，默认 false） */
+  autoStartDns: boolean;
 }
 
 /** 环境探测结果（commands/health.rs 的返回） */
@@ -310,6 +312,27 @@ export function createDefaultConfig(): DnsConfig {
       domesticDomains: [],
     },
     logLevel: 'info',
+    autoStartDns: false,
   };
 }
+
+/* ---------------- v0.2.0：配置备份 ---------------- */
+
+/** 配置备份文件的包裹结构（`export_config_json` 的导出格式） */
+export interface ConfigBackupPayload {
+  /** 备份格式标识，固定为 `dnsloom.config.v1` */
+  schema: string;
+  /** 导出时间（RFC3339，UTC） */
+  exported_at: string;
+  /** 导出时的应用版本 */
+  app_version: string;
+  /** 完整 DNS 配置 */
+  config: DnsConfig;
+}
+
+/** 导入结果：导入并生效后的完整配置 */
+export interface ImportResult {
+  config: DnsConfig;
+}
+
 

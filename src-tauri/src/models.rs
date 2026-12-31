@@ -131,6 +131,9 @@ pub struct DnsConfig {
     pub leak_protection: LeakProtection,
     #[serde(default = "default_log_level")]
     pub log_level: String,
+    /// 应用启动时是否自动拉起 DNS 服务（默认关闭；v0.2.0 新增，旧配置缺该字段时按 false 处理）
+    #[serde(default)]
+    pub auto_start_dns: bool,
 }
 
 impl Default for DnsConfig {
@@ -143,6 +146,7 @@ impl Default for DnsConfig {
             rules: default_rules(),
             leak_protection: LeakProtection::default(),
             log_level: default_log_level(),
+            auto_start_dns: false,
         }
     }
 }

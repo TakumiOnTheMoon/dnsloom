@@ -1,11 +1,38 @@
-//! 系统集成命令：跨平台打开数据目录 / 日志目录。
+//! 系统集成命令：跨平台打开数据目录 / 日志目录、开机自启开关。
 
 use std::path::PathBuf;
 
 use tauri::{AppHandle, Manager};
+use tauri_plugin_autostart::ManagerExt;
 
 /// 允许传入的子目录白名单（防路径穿越）
 const ALLOWED_SUBDIRS: [&str; 2] = ["logs", "runtime"];
+
+/// 读取「开机自启动」当前是否开启。
+#[tauri::command]
+pub fn get_autostart_enabled(app: AppHandle) -> Result<bool, String> {
+    app.autolaunch()
+        .is_enabled()
+        .map_err(|e| format!("读取开机自启状态失败: {e}"))
+}
+
+/// 开启 / 关闭「开机自启动」，返回操作后的最新状态。
+#[tauri::command]
+pub fn set_autostart_enabled(app: AppHandle, enabled: bool) -> Result<bool, String> {
+    let manager = app.autolaunch();
+    if enabled {
+        manager
+            .enable()
+            .map_err(|e| format!("开启开机自启失败: {e}"))?;
+    } else {
+        manager
+            .disable()
+            .map_err(|e| format!("关闭开机自启失败: {e}"))?;
+    }
+    manager
+        .is_enabled()
+        .map_err(|e| format!("读取开机自启状态失败: {e}"))
+}
 
 /// 跨平台打开数据目录：默认 `app_data_dir()`，可传 `logs` 或 `runtime`。
 ///

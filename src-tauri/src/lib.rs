@@ -26,6 +26,10 @@ pub struct TrayStatusItem {
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_shell::init())
+        .plugin(tauri_plugin_autostart::init(
+            tauri_plugin_autostart::MacosLauncher::LaunchAgent,
+            Some(vec!["--silent"]),
+        ))
         .setup(|app| {
             // 配置目录在启动时准备好，后续命令直接使用
             let config_dir = config::config_dir(app.handle())?;
@@ -39,13 +43,34 @@ pub fn run() {
                 .ok()
                 .and_then(|raw| serde_json::from_str::<models::DnsConfig>(&raw).ok())
                 .unwrap_or_default();
+            let auto_start_dns = initial_cfg.auto_start_dns;
             let supervisor = core::supervisor::Supervisor::with_config(paths.clone(), initial_cfg);
             app.manage(paths);
-            app.manage(supervisor);
+            app.manage(supervisor.clone());
 
             // 系统托盘
             if let Err(e) = setup_tray(app) {
                 eprintln!("[DnsLoom] 托盘初始化失败: {e}");
+            }
+
+            // 由开机自启拉起（带 --silent）时：隐藏主窗口，静默驻留托盘
+            if std::env::args().any(|a| a == "--silent") {
+                let handle = app.handle().clone();
+                tauri::async_runtime::spawn(async move {
+                    tokio::time::sleep(std::time::Duration::from_millis(200)).await;
+                    if let Some(window) = handle.get_webview_window("main") {
+                        let _ = window.hide();
+                    }
+                });
+            }
+
+            // 配置开启 auto_start_dns 时：应用启动后自动拉起 DNS 服务
+            if auto_start_dns {
+                let handle = app.handle().clone();
+                tauri::async_runtime::spawn(async move {
+                    tokio::time::sleep(std::time::Duration::from_millis(800)).await;
+                    let _ = supervisor.start(&handle).await;
+                });
             }
 
             Ok(())
@@ -74,6 +99,10 @@ pub fn run() {
             commands::logs::clear_mosdns_logs,
             commands::probe::run_dns_self_test,
             commands::system::open_runtime_dir,
+            commands::system::get_autostart_enabled,
+            commands::system::set_autostart_enabled,
+            commands::backup::export_config_json,
+            commands::backup::import_config_json,
         ])
         .build(tauri::generate_context!())
         .expect("DnsLoom 构建失败")

@@ -51,8 +51,10 @@
 | 配置导出 | `export_client_config` / `save_export_file` | 生成/落盘 Surge、Clash、OpenWrt 模板 |
 | 日志与自检 | `read_mosdns_logs` / `clear_mosdns_logs` / `run_dns_self_test` | 日志检索/清空与 4 项纯 Rust UDP 探针 |
 | 系统辅助 | `open_runtime_dir` | 跨平台打开 `app_data_dir()` 及其子目录 |
+| 开机自启 | `get_autostart_enabled` / `set_autostart_enabled` | 读取 / 开关系统登录自启（`tauri-plugin-autostart`，静默 `--silent`） |
+| 配置备份 | `export_config_json` / `import_config_json` | 导出 `dnsloom.config.v1` 备份；导入前强制 `validate()`，失败不覆盖 |
 
-*(注：增删改命令时必须同步更新本表与 `src/api/tauri.ts`。)*
+*(注：增删改命令时必须同步更新本表与 `src/api/tauri.ts`。当前共 20 个命令。)*
 
 ## 4. 安全与跨平台设计
 

@@ -1,5 +1,6 @@
 //! Tauri 命令入口汇总。
 
+pub mod backup;
 pub mod config;
 pub mod export;
 pub mod health;

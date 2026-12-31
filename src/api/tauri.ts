@@ -9,6 +9,7 @@ import type {
   ExportResult,
   ExportTarget,
   HealthReport,
+  ImportResult,
   LogEntry,
   SelfTestOptions,
   SelfTestReport,
@@ -121,6 +122,42 @@ export async function runDnsSelfTest(options?: SelfTestOptions): Promise<SelfTes
 export async function openRuntimeDir(subdir?: 'logs' | 'runtime'): Promise<string> {
   return invoke<string>('open_runtime_dir', { subdir: subdir ?? null });
 }
+
+/* ---------------- v0.2.0：开机自启 / 配置备份 ---------------- */
+
+/** 读取「开机自启动」当前是否开启 */
+export async function getAutostartEnabled(): Promise<boolean> {
+  return invoke<boolean>('get_autostart_enabled');
+}
+
+/** 开启 / 关闭「开机自启动」，返回操作后的最新状态 */
+export async function setAutostartEnabled(enabled: boolean): Promise<boolean> {
+  return invoke<boolean>('set_autostart_enabled', { enabled });
+}
+
+/**
+ * 导出当前配置为备份 JSON。
+ * 不传 `targetPath` 时返回 JSON 文本（供前端下载 / 复制）；传入时写入该文件并返回路径。
+ */
+export async function exportConfigJson(targetPath?: string | null): Promise<string> {
+  return invoke<string>('export_config_json', { targetPath: targetPath || null });
+}
+
+/**
+ * 从备份 JSON 导入配置（后端强制校验，校验失败会抛错且不会覆盖现有配置）。
+ * 默认在服务运行时自动重启使其生效。
+ */
+export async function importConfigJson(
+  rawJson: string,
+  syncAndRestart = true,
+): Promise<ImportResult> {
+  const config = await invoke<DnsConfig>('import_config_json', {
+    rawJson,
+    syncAndRestart,
+  });
+  return { config };
+}
+
 
 
 

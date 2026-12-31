@@ -7,6 +7,7 @@ import YamlPreviewModal from '@/components/YamlPreviewModal.vue';
 import ExportPanel from '@/components/ExportPanel.vue';
 import LogViewer from '@/components/LogViewer.vue';
 import SelfTestPanel from '@/components/SelfTestPanel.vue';
+import SettingsCard from '@/components/SettingsCard.vue';
 import {
   checkHealth,
   getServiceStatus,
@@ -253,6 +254,31 @@ async function openDir(subdir?: 'logs' | 'runtime') {
   }
 }
 
+/** 切换「启动应用时自动拉起 DNS 服务」并立即落盘 */
+async function onAutoStartDnsUpdate(value: boolean) {
+  config.value = { ...config.value, autoStartDns: value };
+  if (!isTauri()) return;
+  try {
+    const result = await saveDnsConfigAndSync(config.value);
+    if (!result.ok) {
+      error.value = result.errors.join(' ');
+      return;
+    }
+    error.value = null;
+    flash(value ? '已开启：启动应用时自动拉起 DNS 服务' : '已关闭：启动应用时自动拉起 DNS 服务');
+  } catch (e) {
+    error.value = e instanceof Error ? e.message : String(e);
+  }
+}
+
+/** 导入配置备份后：替换内存配置并刷新健康状态 / 服务状态 */
+async function onConfigImported(next: DnsConfig) {
+  config.value = next;
+  await refreshHealth();
+  await refreshStatus();
+  flash('配置已导入并生效');
+}
+
 onMounted(async () => {
   await boot();
   if (isTauri()) {
@@ -274,7 +300,7 @@ onUnmounted(() => {
 
 <template>
   <div class="app">
-    <header class="app__header">
+    <header class="app__header glass-elevated">
       <div class="app__brand">
         <span class="app__logo" aria-hidden="true">DL</span>
         <div>
@@ -291,15 +317,15 @@ onUnmounted(() => {
         <span v-if="service?.pid" class="app__pid">PID {{ service.pid }}</span>
         <span class="app__uptime">运行 {{ uptimeLabel }}</span>
 
-        <button class="btn" type="button" :disabled="busy || !isTauri()" @click="handleSave">
+        <button class="btn glass-button" type="button" :disabled="busy || !isTauri()" @click="handleSave">
           保存配置
         </button>
-        <button class="btn" type="button" :disabled="busy || !isTauri()" @click="openYaml">
+        <button class="btn glass-button" type="button" :disabled="busy || !isTauri()" @click="openYaml">
           查看 YAML
         </button>
         <button
           v-if="!isRunning"
-          class="btn btn--primary"
+          class="btn btn--primary glass-button"
           type="button"
           :disabled="busy || !isTauri()"
           @click="handleStart"
@@ -307,17 +333,17 @@ onUnmounted(() => {
           启动服务
         </button>
         <template v-else>
-          <button class="btn" type="button" :disabled="busy || !isTauri()" @click="handleRestart">
+          <button class="btn glass-button" type="button" :disabled="busy || !isTauri()" @click="handleRestart">
             重启服务
           </button>
-          <button class="btn btn--danger" type="button" :disabled="busy || !isTauri()" @click="handleStop">
+          <button class="btn btn--danger glass-button" type="button" :disabled="busy || !isTauri()" @click="handleStop">
             停止服务
           </button>
         </template>
       </div>
     </header>
 
-    <nav class="app__tabs" role="tablist">
+    <nav class="app__tabs glass-pill" role="tablist">
       <button
         v-for="tab in TABS"
         :key="tab"
@@ -369,19 +395,25 @@ onUnmounted(() => {
         </div>
 
         <div class="app__dirs">
-          <button class="btn" type="button" :disabled="!isTauri()" @click="openDir()">
+          <button class="btn glass-button" type="button" :disabled="!isTauri()" @click="openDir()">
             打开数据目录
           </button>
-          <button class="btn" type="button" :disabled="!isTauri()" @click="openDir('logs')">
+          <button class="btn glass-button" type="button" :disabled="!isTauri()" @click="openDir('logs')">
             打开日志目录
           </button>
-          <button class="btn" type="button" :disabled="!isTauri()" @click="openDir('runtime')">
+          <button class="btn glass-button" type="button" :disabled="!isTauri()" @click="openDir('runtime')">
             打开运行目录
           </button>
           <span v-if="openedDir" class="app__dir-path">{{ openedDir }}</span>
         </div>
 
-        <section v-if="health?.issues?.length" class="app__issues">
+        <SettingsCard
+          :auto-start-dns="config.autoStartDns"
+          @update:auto-start-dns="onAutoStartDnsUpdate"
+          @imported="onConfigImported"
+        />
+
+        <section v-if="health?.issues?.length" class="app__issues glass-panel">
           <h2 class="app__issues-title">环境探测问题</h2>
           <ul class="app__issues-list">
             <li v-for="(issue, i) in health.issues" :key="i">{{ issue }}</li>
@@ -439,6 +471,7 @@ onUnmounted(() => {
   justify-content: space-between;
   gap: var(--dl-space-4);
   flex-wrap: wrap;
+  padding: var(--dl-space-3) var(--dl-space-4);
 }
 
 .app__brand {
@@ -537,21 +570,25 @@ onUnmounted(() => {
 }
 
 .app__tabs {
-  display: flex;
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
   gap: var(--dl-space-1);
-  border-bottom: 1px solid var(--dl-color-border);
+  padding: var(--dl-space-1);
+  border-radius: var(--radius-pill);
 }
 
 .tab {
   padding: var(--dl-space-2) var(--dl-space-4);
-  border: none;
-  border-bottom: 2px solid transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
   background: transparent;
   color: var(--dl-color-text-secondary);
   font-size: var(--dl-font-size-sm);
   font-weight: var(--dl-font-weight-medium);
   cursor: pointer;
-  transition: color var(--dl-transition-fast), border-color var(--dl-transition-fast);
+  transition: color var(--dl-transition-fast), background var(--dl-transition-fast),
+    box-shadow var(--dl-transition-fast), border-color var(--dl-transition-fast);
 }
 
 .tab:hover {
@@ -560,7 +597,9 @@ onUnmounted(() => {
 
 .tab--active {
   color: var(--dl-color-accent);
-  border-bottom-color: var(--dl-color-accent);
+  border-color: var(--dl-color-accent-border);
+  background: var(--dl-color-accent-soft);
+  box-shadow: inset 0 1px 0 var(--glass-inner-glow);
 }
 
 .app__main {

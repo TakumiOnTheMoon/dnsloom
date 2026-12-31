@@ -6,7 +6,8 @@ DnsLoom 将 **本地/运营商 DNS（`local_isp`）**、**国内 DoH（`domestic
 
 - 桌面壳与后端：**Tauri v2 + Rust**（零外部运行时依赖）
 - DNS 路由引擎：原生 **MosDNS** 二进制作为 Sidecar，默认监听 `127.0.0.1:5335`（UDP/TCP），**绝不占用系统 53 端口**
-- 前端：**Vue 3 + TypeScript + Vite**，CSS Design-Token 架构（组件内不硬编码 `#hex`）
+- 前端：**Vue 3 + TypeScript + Vite**，CSS Design-Token 架构（组件内不硬编码 `#hex`），**Apple Liquid Glass** 玻璃材质视觉体系
+- 常驻能力：**开机自启**（`tauri-plugin-autostart`，静默驻留托盘）+ **启动即拉起 DNS 服务**（`auto_start_dns`）+ **配置 JSON 备份/导入**（跨 Mac / Windows 迁移）
 
 > 规范化文档见 [`docs/00_PROJECT_INIT.md`](docs/00_PROJECT_INIT.md)；工程治理与设计文档见文末「工程文档导航」。
 
@@ -118,6 +119,17 @@ pwsh -NoProfile -File scripts/verify-mosdns-yaml.ps1        # 生成结构用真
 pwsh -NoProfile -File scripts/verify-export-templates.ps1   # 导出模板关键行核对
 pwsh -NoProfile -File scripts/verify-probe-logic.ps1        # 探针报文构造与应答解析
 ```
+
+## 常驻与配置迁移（v0.2.0）
+
+「总览」页的 **常驻与备份** 卡片提供：
+
+| 能力 | 说明 |
+| --- | --- |
+| 开机自动启动 DnsLoom | 走 `tauri-plugin-autostart`（macOS 用 LaunchAgent），登录后以 `--silent` 静默驻留托盘 |
+| 启动应用时自动拉起 DNS 服务 | 写入 `DnsConfig.auto_start_dns`，下次启动 DnsLoom 时自动 `supervisor.start()` |
+| 导出配置备份 (JSON) | 导出 `dnsloom.config.v1` 包裹格式（含 `exported_at` / `app_version`），默认下载 `dnsloom-backup-YYYYMMDD.json` |
+| 导入配置备份 (JSON) | 支持包裹格式或裸 `DnsConfig`；**导入前后端强制 `validate()`**，校验失败不覆盖现有配置 |
 
 ## 环境要求
 

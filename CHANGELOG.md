@@ -6,7 +6,24 @@
 
 ## [Unreleased]
 
-_暂无。_
+### Added
+
+- **开机自启**：接入 `tauri-plugin-autostart`，新增 `get_autostart_enabled` / `set_autostart_enabled` 命令；
+  自启时以 `--silent` 启动并静默隐藏主窗口、驻留系统托盘。
+- **启动即拉起 DNS 服务**：`DnsConfig` 新增 `auto_start_dns`（`#[serde(default)]` 兼容旧配置），
+  开启后应用启动会自动 `supervisor.start()`。
+- **配置备份 / 迁移**：新增 `export_config_json` / `import_config_json`（`dnsloom.config.v1` 包裹格式，
+  也兼容裸 `DnsConfig`）；导入前强制 `validate()`，校验失败不覆盖现有配置。
+- 前端新增 `SettingsCard.vue`（「常驻与备份」卡片：两个胶囊开关 + 导出/导入 JSON），挂载在「总览」页。
+- **Apple Liquid Glass 设计系统**：`tokens.css` 新增玻璃令牌（`--glass-*`、`--ambient-canvas`、`--radius-*`），
+  新增 `src/styles/glass.css`（`.glass-panel` / `.glass-elevated` / `.glass-pill` / `.glass-button` / `.glass-input`），
+  顶栏改为悬浮胶囊、Tab 改为胶囊导航；含 `@supports not (backdrop-filter)` 与
+  `prefers-reduced-transparency` 降级、`prefers-reduced-motion` 关闭动效。
+
+### Changed
+
+- 中性表面令牌（`--dl-color-bg-elevated` / `--dl-color-bg-inset` / `--dl-color-border*`）改为半透明玻璃取值，
+  亮/暗双主题同步；等宽内容区（日志 / YAML / 代码预览）使用更高不透明度的 `--glass-bg-code`。
 
 ## [0.1.0] - 2026-12-31
 
