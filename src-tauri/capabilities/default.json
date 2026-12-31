@@ -1,0 +1,27 @@
+{
+  "$schema": "https://schema.tauri.app/config/2/capability.json",
+  "identifier": "default",
+  "description": "DnsLoom 主窗口默认权限：核心 API、事件、窗口、Shell sidecar 与托盘",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "core:event:default",
+    "core:window:default",
+    "core:window:allow-start-dragging",
+    "core:path:default",
+    "core:app:default",
+    "core:webview:default",
+    "shell:allow-open",
+    {
+      "identifier": "shell:allow-execute",
+      "allow": [
+        {
+          "name": "mosdns",
+          "sidecar": true,
+          "args": true
+        }
+      ]
+    }
+  ]
+}
+

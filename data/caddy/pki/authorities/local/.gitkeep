@@ -1,0 +1,2 @@
+Caddy / Windows 证书库根目录（续期时 git 会忽略子项）
+data/caddy/pki/authorities/local/

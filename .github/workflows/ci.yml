@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-check:
+    name: ${{ matrix.platform }} (${{ matrix.target }})
+    runs-on: ${{ matrix.platform }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: macos-latest
+            target: aarch64-apple-darwin
+            fetch_cmd: bash scripts/fetch_mosdns.sh
+            sidecar: src-tauri/binaries/mosdns-aarch64-apple-darwin
+          - platform: windows-latest
+            target: x86_64-pc-windows-msvc
+            fetch_cmd: pwsh -NoProfile -File scripts/fetch_mosdns.ps1
+            sidecar: src-tauri/binaries/mosdns-x86_64-pc-windows-msvc.exe
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install frontend deps
+        run: npm ci
+
+      - name: Frontend typecheck
+        run: npm run typecheck
+
+      - name: Frontend build
+        run: npm run build
+
+      - name: Rust toolchain (stable + clippy)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+          components: clippy
+
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Fetch mosdns sidecar
+        run: ${{ matrix.fetch_cmd }}
+        shell: ${{ matrix.platform == 'windows-latest' && 'pwsh' || 'bash' }}
+
+      - name: Verify sidecar present
+        run: |
+          test -f "${{ matrix.sidecar }}" || (echo "missing sidecar: ${{ matrix.sidecar }}" && exit 1)
+          ls -l src-tauri/binaries
+        shell: bash
+
+      - name: cargo check
+        run: cargo check --all-targets --manifest-path src-tauri/Cargo.toml
+
+      - name: cargo clippy (report only)
+        continue-on-error: true
+        run: cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings

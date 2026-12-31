@@ -1,0 +1,72 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    name: Publish ${{ matrix.platform }}
+    runs-on: ${{ matrix.platform }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: macos-latest
+            target: aarch64-apple-darwin
+            args: --target aarch64-apple-darwin
+            fetch_cmd: bash scripts/fetch_mosdns.sh
+          - platform: windows-latest
+            target: x86_64-pc-windows-msvc
+            args: ''
+            fetch_cmd: pwsh -NoProfile -File scripts/fetch_mosdns.ps1
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install frontend deps
+        run: npm ci
+
+      - name: Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Fetch mosdns sidecar
+        run: ${{ matrix.fetch_cmd }}
+        shell: ${{ matrix.platform == 'windows-latest' && 'pwsh' || 'bash' }}
+
+      - name: Build & publish draft release
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: v__VERSION__
+          releaseName: DnsLoom v__VERSION__
+          releaseBody: |
+            ## DnsLoom v__VERSION__
+
+            macOS (Apple Silicon) `.dmg` 与 Windows (x64) `.msi` / `.exe` 构建产物。
+
+            > 开发版未做 Apple 公证：macOS 首次打开若被拦截，可执行
+            > `xattr -cr /Applications/DnsLoom.app`
+          releaseDraft: true
+          prerelease: false
+          args: ${{ matrix.args }}

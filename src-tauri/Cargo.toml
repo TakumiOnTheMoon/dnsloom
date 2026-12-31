@@ -1,0 +1,39 @@
+[package]
+name = "dnsloom"
+version = "0.1.0"
+description = "DnsLoom - 上层 DNS 路由与防泄漏桌面应用"
+authors = ["TakumiOnTheMoon"]
+license = "MIT"
+edition = "2021"
+rust-version = "1.94"
+
+[lib]
+# Tauri v2 约定：库与二进制同名，主入口仅调用 lib::run
+name = "dnsloom_lib"
+crate-type = ["lib", "cdylib", "staticlib"]
+
+[[bin]]
+name = "dnsloom"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-shell = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_yaml = "0.9"
+tokio = { version = "1", features = ["rt-multi-thread", "time", "process", "net", "sync", "macros", "io-util"] }
+
+[features]
+# 由 tauri CLI 在打包时注入，用于启用自定义协议（生产构建）
+custom-protocol = ["tauri/custom-protocol"]
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

@@ -1,0 +1,3 @@
+# MosDNS sidecar 二进制（由 scripts/fetch_mosdns.* 拉取），不入库
+src-tauri/binaries/*
+!src-tauri/binaries/.gitkeep

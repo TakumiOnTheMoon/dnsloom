@@ -1,0 +1,36 @@
+# 依赖与构建产物
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/
+
+# Tauri 工具链生成/本地状态
+.vite/
+*.local
+
+# 本地自签凭据（certs/）绝不可提交：生成物只留在本机，仓库中仅保留生成脚本与 Caddyfile
+certs/
+*.pem
+*.key
+*.pfx
+*.p12
+
+# MosDNS sidecar 二进制（由 scripts/fetch_mosdns.* 拉取）
+src-tauri/binaries/*
+!src-tauri/binaries/.gitkeep
+
+# 本机调试数据（Caddy PKI 等）
+data/caddy/pki/authorities/local/*
+!data/caddy/pki/authorities/local/.gitkeep
+
+# 运行期日志（mosdns 生成的日志文件）
+mosdns.log
+*.log
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
