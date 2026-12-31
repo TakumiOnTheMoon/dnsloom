@@ -22,10 +22,12 @@ jobs:
           - platform: macos-latest
             target: aarch64-apple-darwin
             fetch_cmd: bash scripts/fetch_mosdns.sh
+            fetch_shell: bash
             sidecar: src-tauri/binaries/mosdns-aarch64-apple-darwin
           - platform: windows-latest
             target: x86_64-pc-windows-msvc
             fetch_cmd: pwsh -NoProfile -File scripts/fetch_mosdns.ps1
+            fetch_shell: pwsh
             sidecar: src-tauri/binaries/mosdns-x86_64-pc-windows-msvc.exe
 
     steps:
@@ -60,7 +62,7 @@ jobs:
 
       - name: Fetch mosdns sidecar
         run: ${{ matrix.fetch_cmd }}
-        shell: ${{ matrix.platform == 'windows-latest' && 'pwsh' || 'bash' }}
+        shell: ${{ matrix.fetch_shell }}
 
       - name: Verify sidecar present
         run: |
