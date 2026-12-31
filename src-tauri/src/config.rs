@@ -61,6 +61,50 @@ pub fn config_dir(app: &AppHandle) -> Result<PathBuf, tauri::Error> {
     app.path().app_config_dir()
 }
 
+/// GeoSite 规则集目录：`app_data_dir()/runtime/rules`
+///
+/// 说明：macOS 与 Windows 上 `app_config_dir` 与 `app_data_dir` 指向同一目录，
+/// 因此该目录与 `mosdns.yaml` 所在的 `runtime/` 同级。
+pub fn rules_dir(app: &AppHandle) -> Result<PathBuf, tauri::Error> {
+    Ok(app.path().app_data_dir()?.join("runtime").join("rules"))
+}
+
+/// 把 `SystemTime` 格式化为 RFC3339（UTC，如 `2026-12-31T08:20:00Z`）。
+/// 自实现以避免引入 chrono 依赖。
+pub fn rfc3339(time: std::time::SystemTime) -> String {
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    let secs = time
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0) as i64;
+
+    let days = secs.div_euclid(86_400);
+    let rem = secs.rem_euclid(86_400);
+    let (hh, mm, ss) = (rem / 3600, (rem % 3600) / 60, rem % 60);
+
+    // 民用历换算（Howard Hinnant 算法）
+    let z = days + 719_468;
+    let era = if z >= 0 { z } else { z - 146_096 } / 146_097;
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let mut y = yoe + era * 400;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    if m <= 2 {
+        y += 1;
+    }
+
+    format!("{y:04}-{m:02}-{d:02}T{hh:02}:{mm:02}:{ss:02}Z")
+}
+
+/// 当前时间的 RFC3339 文本。
+pub fn rfc3339_now() -> String {
+    rfc3339(std::time::SystemTime::now())
+}
+
 /// 返回当前平台标识，用于环境探测结果展示。
 pub fn platform_name() -> &'static str {
     if cfg!(target_os = "macos") {

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import RulesetCard from '@/components/RulesetCard.vue';
 import type { LeakProtection } from '@/types/dns';
 
 const props = defineProps<{
@@ -11,6 +12,7 @@ const emit = defineEmits<{
   (e: 'update:modelValue', value: LeakProtection): void;
   (e: 'update:listen', value: string): void;
   (e: 'update:apiPort', value: number): void;
+  (e: 'save'): void;
 }>();
 
 function patch(p: Partial<LeakProtection>) {
@@ -174,6 +176,14 @@ function parseDomains(text: string): string[] {
       />
       <p class="panel__hint">这些后缀会并入国内直连匹配，与境外池互斥。</p>
     </div>
+
+    <RulesetCard
+      :use-geosite-rules="modelValue.useGeositeRules"
+      :ruleset-mirror="modelValue.rulesetMirror ?? ''"
+      @update:use-geosite-rules="patch({ useGeositeRules: $event })"
+      @update:ruleset-mirror="patch({ rulesetMirror: $event || null })"
+      @save="emit('save')"
+    />
   </section>
 </template>
 

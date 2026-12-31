@@ -37,8 +37,12 @@
    - Step 1：局域网后缀（`local`, `lan`, `home.arpa`, `arpa`）→ `goto forward_local_isp_seq`
    - Step 2：按策略拒绝 `TYPE65 (HTTPS)` / `AAAA`
    - Step 3：`lazy_cache` 命中即返回
-   - Step 4：命中 `domestic_domains` → `goto forward_domestic_doh_seq`
-   - Step 5：Fallback 兜底 → `goto forward_overseas_doh_seq`（节点配置 `socks5: "host:port"`）
+   - Step 4a：命中 GeoSite 海外代理集（`qname $geosite_proxy`）→ `goto forward_overseas_doh_seq`
+   - Step 4b：命中 GeoSite 国内直连集（`qname $geosite_cn`）→ `goto forward_domestic_doh_seq`
+   - Step 4c：命中 `domestic_domains` / 路由规则 → `goto forward_domestic_doh_seq`
+   - Step 4d：Fallback 兜底 → `goto forward_overseas_doh_seq`（节点配置 `socks5: "host:port"`）
+   - **规则集优雅降级**：`use_geosite_rules` 为真但 `runtime/rules/geosite_cn.txt` 不存在时，
+     跳过 `domain_set` 插件并在 YAML 顶部注释说明（MosDNS 对缺失的 `files` 会 FATAL，绝不可生成无效引用）。
 
 ## 3. Tauri IPC 命令清单（与 `src/api/tauri.ts` 一一对应）
 
@@ -53,8 +57,9 @@
 | 系统辅助 | `open_runtime_dir` | 跨平台打开 `app_data_dir()` 及其子目录 |
 | 开机自启 | `get_autostart_enabled` / `set_autostart_enabled` | 读取 / 开关系统登录自启（`tauri-plugin-autostart`，静默 `--silent`） |
 | 配置备份 | `export_config_json` / `import_config_json` | 导出 `dnsloom.config.v1` 备份；导入前强制 `validate()`，失败不覆盖 |
+| GeoSite 规则集 | `get_ruleset_status` / `update_rulesets` / `clear_rulesets` | 查询 / 下载更新 / 清空 `runtime/rules/geosite_*.txt`；更新后按需重启使规则生效 |
 
-*(注：增删改命令时必须同步更新本表与 `src/api/tauri.ts`。当前共 20 个命令。)*
+*(注：增删改命令时必须同步更新本表与 `src/api/tauri.ts`。当前共 23 个命令。)*
 
 ## 4. 安全与跨平台设计
 

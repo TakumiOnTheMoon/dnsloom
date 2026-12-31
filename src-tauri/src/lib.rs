@@ -103,6 +103,9 @@ pub fn run() {
             commands::system::set_autostart_enabled,
             commands::backup::export_config_json,
             commands::backup::import_config_json,
+            commands::ruleset::get_ruleset_status,
+            commands::ruleset::update_rulesets,
+            commands::ruleset::clear_rulesets,
         ])
         .build(tauri::generate_context!())
         .expect("DnsLoom 构建失败")

@@ -15,9 +15,11 @@ pub struct ValidateResult {
 }
 
 /// 预览生成的 mosdns.yaml（不落盘、不启动服务）。
+/// 若配置开启了 GeoSite 规则集且规则文件存在，会一并写入 `domain_set` 插件。
 #[tauri::command]
-pub fn preview_mosdns_yaml(config: DnsConfig) -> Result<String, String> {
-    Ok(mosdns_gen::render_yaml(&config))
+pub fn preview_mosdns_yaml(app: tauri::AppHandle, config: DnsConfig) -> Result<String, String> {
+    let rules = crate::config::rules_dir(&app).ok();
+    Ok(mosdns_gen::render_yaml_with_rules(&config, rules.as_deref()))
 }
 
 /// 校验 DnsConfig：返回 ok + 错误列表。

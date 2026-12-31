@@ -70,6 +70,10 @@ export interface LeakProtection {
   blockHttpsRecord: boolean;
   /** 附加的国内直连域名（domain-suffix 匹配） */
   domesticDomains: string[];
+  /** 是否启用 GeoSite 规则集（`runtime/rules/geosite_cn.txt` 等）参与分流 */
+  useGeositeRules: boolean;
+  /** 规则集下载镜像前缀（如 `https://ghproxy.net/`）；留空则直连上游源 */
+  rulesetMirror?: string | null;
 }
 
 /** 引擎无关的完整 DNS 配置模型 */
@@ -310,6 +314,8 @@ export function createDefaultConfig(): DnsConfig {
       blockAaaaForOverseas: false,
       blockHttpsRecord: false,
       domesticDomains: [],
+      useGeositeRules: false,
+      rulesetMirror: null,
     },
     logLevel: 'info',
     autoStartDns: false,
@@ -334,5 +340,28 @@ export interface ConfigBackupPayload {
 export interface ImportResult {
   config: DnsConfig;
 }
+
+/* ---------------- v0.2.0：GeoSite 规则集 ---------------- */
+
+/** 单个规则集文件的状态 */
+export interface RulesetFileInfo {
+  name: string;
+  label: string;
+  exists: boolean;
+  /** 有效条目数（非空且非注释行） */
+  lineCount: number;
+  sizeBytes: number;
+  /** 最近更新时间（RFC3339，UTC）；未下载时为 null */
+  updatedAt: string | null;
+}
+
+/** 规则集整体状态（`get_ruleset_status` 返回） */
+export interface RulesetStatus {
+  rulesDir: string;
+  files: RulesetFileInfo[];
+  /** `geosite_cn.txt` 是否已就绪 */
+  ready: boolean;
+}
+
 
 

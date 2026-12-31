@@ -96,6 +96,12 @@ pub struct LeakProtection {
     /// 附加的国内直连域名（每行一条，domain-suffix 匹配）
     #[serde(default)]
     pub domestic_domains: Vec<String>,
+    /// 是否启用 GeoSite 规则集（`runtime/rules/geosite_cn.txt` 等）参与分流
+    #[serde(default)]
+    pub use_geosite_rules: bool,
+    /// 规则集下载镜像前缀（如 `https://ghproxy.net/`）；留空则直连上游源
+    #[serde(default)]
+    pub ruleset_mirror: Option<String>,
 }
 
 impl Default for LeakProtection {
@@ -109,6 +115,8 @@ impl Default for LeakProtection {
             block_aaaa_for_overseas: false,
             block_https_record: false,
             domestic_domains: Vec::new(),
+            use_geosite_rules: false,
+            ruleset_mirror: None,
         }
     }
 }

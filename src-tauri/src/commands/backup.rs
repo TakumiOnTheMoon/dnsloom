@@ -20,36 +20,6 @@ struct BackupPayload<'a> {
     config: &'a DnsConfig,
 }
 
-/// 把当前 UTC 时间格式化为 RFC3339（如 `2026-12-31T08:20:00Z`），避免引入 chrono 依赖。
-fn rfc3339_now() -> String {
-    use std::time::{SystemTime, UNIX_EPOCH};
-
-    let secs = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|d| d.as_secs())
-        .unwrap_or(0) as i64;
-
-    let days = secs.div_euclid(86_400);
-    let rem = secs.rem_euclid(86_400);
-    let (hh, mm, ss) = (rem / 3600, (rem % 3600) / 60, rem % 60);
-
-    // 民用历换算（Howard Hinnant 算法）
-    let z = days + 719_468;
-    let era = if z >= 0 { z } else { z - 146_096 } / 146_097;
-    let doe = z - era * 146_097;
-    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
-    let mut y = yoe + era * 400;
-    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
-    let mp = (5 * doy + 2) / 153;
-    let d = doy - (153 * mp + 2) / 5 + 1;
-    let m = if mp < 10 { mp + 3 } else { mp - 9 };
-    if m <= 2 {
-        y += 1;
-    }
-
-    format!("{y:04}-{m:02}-{d:02}T{hh:02}:{mm:02}:{ss:02}Z")
-}
-
 /// 导出当前配置为备份 JSON。
 ///
 /// - 传 `target_path`：写入该文件并返回路径；
@@ -64,7 +34,7 @@ pub async fn export_config_json(
 
     let payload = BackupPayload {
         schema: BACKUP_SCHEMA,
-        exported_at: rfc3339_now(),
+        exported_at: crate::config::rfc3339_now(),
         app_version: app.package_info().version.to_string(),
         config: &config,
     };
@@ -143,7 +113,10 @@ pub async fn import_config_json(
     if let Some(parent) = yaml_path.parent() {
         std::fs::create_dir_all(parent).map_err(|e| format!("创建 runtime 目录失败: {e}"))?;
     }
-    let yaml = mosdns_gen::render_yaml(&cfg);
+    let yaml = mosdns_gen::render_yaml_with_rules(
+        &cfg,
+        crate::config::rules_dir(&app).ok().as_deref(),
+    );
     std::fs::write(&yaml_path, yaml).map_err(|e| format!("写入 mosdns.yaml 失败: {e}"))?;
 
     // 3) 同步内存配置

@@ -111,7 +111,10 @@ impl Supervisor {
         if let Some(parent) = yaml_path.parent() {
             std::fs::create_dir_all(parent).map_err(|e| format!("创建 runtime 目录失败: {e}"))?;
         }
-        let yaml = mosdns_gen::render_yaml(&cfg);
+        let yaml = mosdns_gen::render_yaml_with_rules(
+            &cfg,
+            crate::config::rules_dir(app).ok().as_deref(),
+        );
         std::fs::write(&yaml_path, yaml).map_err(|e| format!("写入 mosdns.yaml 失败: {e}"))?;
         let _ = std::fs::create_dir_all(self.paths.logs_dir());
 

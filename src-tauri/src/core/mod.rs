@@ -1,8 +1,9 @@
-//! 核心引擎：YAML 生成、Sidecar 托管、客户端配置导出与 DNS 探针。
+//! 核心引擎：YAML 生成、Sidecar 托管、客户端配置导出、DNS 探针与 GeoSite 规则集。
 
 pub mod exporters;
 pub mod mosdns_gen;
 pub mod probe;
+pub mod ruleset;
 pub mod supervisor;
 
 use crate::models::ServiceStatus;

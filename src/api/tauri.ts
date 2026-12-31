@@ -11,6 +11,7 @@ import type {
   HealthReport,
   ImportResult,
   LogEntry,
+  RulesetStatus,
   SelfTestOptions,
   SelfTestReport,
   ServiceStatus,
@@ -157,6 +158,27 @@ export async function importConfigJson(
   });
   return { config };
 }
+
+/* ---------------- v0.2.0：GeoSite 规则集 ---------------- */
+
+/** 读取规则集当前状态（不发起任何网络请求） */
+export async function getRulesetStatus(): Promise<RulesetStatus> {
+  return invoke<RulesetStatus>('get_ruleset_status');
+}
+
+/**
+ * 下载 / 更新 GeoSite 规则集。
+ * `mirror` 留空时后端回退到配置里的 `rulesetMirror`。
+ */
+export async function updateRulesets(mirror?: string | null): Promise<RulesetStatus> {
+  return invoke<RulesetStatus>('update_rulesets', { mirror: mirror || null });
+}
+
+/** 清空规则集缓存（自动回退到手动 domesticDomains 列表） */
+export async function clearRulesets(): Promise<RulesetStatus> {
+  return invoke<RulesetStatus>('clear_rulesets');
+}
+
 
 
 

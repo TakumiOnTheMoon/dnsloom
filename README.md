@@ -8,6 +8,7 @@ DnsLoom 将 **本地/运营商 DNS（`local_isp`）**、**国内 DoH（`domestic
 - DNS 路由引擎：原生 **MosDNS** 二进制作为 Sidecar，默认监听 `127.0.0.1:5335`（UDP/TCP），**绝不占用系统 53 端口**
 - 前端：**Vue 3 + TypeScript + Vite**，CSS Design-Token 架构（组件内不硬编码 `#hex`），**Apple Liquid Glass** 玻璃材质视觉体系
 - 常驻能力：**开机自启**（`tauri-plugin-autostart`，静默驻留托盘）+ **启动即拉起 DNS 服务**（`auto_start_dns`）+ **配置 JSON 备份/导入**（跨 Mac / Windows 迁移）
+- 分流增强：**GeoSite 规则集**（`geosite_cn.txt` / `geosite_proxy.txt`，一键下载 + 镜像回退 + 原子写入，缺失时优雅回退到手动域名列表）
 
 > 规范化文档见 [`docs/00_PROJECT_INIT.md`](docs/00_PROJECT_INIT.md)；工程治理与设计文档见文末「工程文档导航」。
 
@@ -130,6 +131,18 @@ pwsh -NoProfile -File scripts/verify-probe-logic.ps1        # 探针报文构造
 | 启动应用时自动拉起 DNS 服务 | 写入 `DnsConfig.auto_start_dns`，下次启动 DnsLoom 时自动 `supervisor.start()` |
 | 导出配置备份 (JSON) | 导出 `dnsloom.config.v1` 包裹格式（含 `exported_at` / `app_version`），默认下载 `dnsloom-backup-YYYYMMDD.json` |
 | 导入配置备份 (JSON) | 支持包裹格式或裸 `DnsConfig`；**导入前后端强制 `validate()`**，校验失败不覆盖现有配置 |
+
+## GeoSite 规则集（v0.2.0）
+
+「防泄漏策略」页的 **GeoSite 规则集** 卡片支持用全量规则替代手工域名列表：
+
+| 能力 | 说明 |
+| --- | --- |
+| 规则集文件 | `runtime/rules/geosite_cn.txt`（国内直连）、`runtime/rules/geosite_proxy.txt`（海外代理） |
+| 一键下载 / 更新 | 主源不可达时自动回退镜像（默认 `https://ghproxy.net/`，可在卡片内自定义前缀） |
+| 安全写入 | 先写 `*.tmp`，校验有效条目数 ≥ 100 后再 `rename` 覆盖，避免下载中断损坏规则 |
+| 分流顺序 | 海外代理集 → 国内直连集 → 手动 `domesticDomains` → 兜底跨境加密池 |
+| 优雅降级 | 开关打开但规则文件缺失时，跳过 `domain_set` 插件并回退手动列表（MosDNS 不会因缺失文件启动失败） |
 
 ## 环境要求
 

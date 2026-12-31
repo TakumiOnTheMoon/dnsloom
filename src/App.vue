@@ -433,6 +433,7 @@ onUnmounted(() => {
           @update:model-value="onLeakUpdate"
           @update:listen="onListenUpdate"
           @update:api-port="onApiPortUpdate"
+          @save="handleSave"
         />
       </section>
 

@@ -19,6 +19,14 @@
   新增 `src/styles/glass.css`（`.glass-panel` / `.glass-elevated` / `.glass-pill` / `.glass-button` / `.glass-input`），
   顶栏改为悬浮胶囊、Tab 改为胶囊导航；含 `@supports not (backdrop-filter)` 与
   `prefers-reduced-transparency` 降级、`prefers-reduced-motion` 关闭动效。
+- **GeoSite 规则集**：新增 `core/ruleset.rs`（下载 / 校验 / 原子写入 / 统计 / 清理）与
+  `commands/ruleset.rs`（`get_ruleset_status` / `update_rulesets` / `clear_rulesets`）；
+  规则文件落盘到 `runtime/rules/geosite_cn.txt` 与 `geosite_proxy.txt`，支持镜像前缀与自动回退。
+- `mosdns_gen.rs` 新增 `render_yaml_with_rules()`：按需生成 `domain_set` 插件并在
+  `main_sequence` 中按「海外代理集 → 国内直连集 → 手动列表 → 兜底」分流；
+  规则文件缺失时**优雅降级**（跳过 `domain_set` + YAML 顶部注释），不影响服务启动。
+- `LeakProtection` 新增 `use_geosite_rules` / `ruleset_mirror`（均带 `#[serde(default)]`，旧配置与备份零报错）。
+- 前端新增 `RulesetCard.vue`（玻璃态状态卡：开关、两个规则文件状态、镜像输入、一键更新 / 清空），挂载在「防泄漏策略」页。
 
 ### Changed
 
