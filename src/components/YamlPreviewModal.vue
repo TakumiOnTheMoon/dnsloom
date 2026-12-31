@@ -33,7 +33,7 @@ async function copy() {
   <div v-if="open" class="yaml-modal" role="dialog" aria-modal="true">
     <div class="yaml-modal__backdrop" @click="emit('close')" />
 
-    <div class="yaml-modal__dialog">
+    <div class="yaml-modal__dialog glass-elevated">
       <header class="yaml-modal__head">
         <div class="yaml-modal__title-wrap">
           <h2 class="yaml-modal__title">mosdns.yaml 预览</h2>
@@ -129,7 +129,7 @@ async function copy() {
   padding: var(--dl-space-3);
   border: 1px solid var(--dl-color-border);
   border-radius: var(--dl-radius-md);
-  background: var(--dl-color-bg-inset);
+  background: var(--glass-bg-code);
   color: var(--dl-color-text);
   font-family: var(--dl-font-family-mono);
   font-size: var(--dl-font-size-xs);

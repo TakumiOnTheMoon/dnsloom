@@ -37,6 +37,15 @@
 
 ## 4. 视觉与交互原则
 
-- **Design Tokens 驱动**：所有配色、圆角、字号、间距统一收敛在 `src/styles/tokens.css`，天然支持跟随系统及手动切换亮/暗主题。
+- **Apple Liquid Glass 材质**：窗口底层是环境光弥散画布（`--ambient-canvas` 多点径向渐变），
+  上层所有卡片 / 顶栏 / 弹窗统一使用半透明毛玻璃（`backdrop-filter: blur() saturate()`，
+  并配对 `-webkit-backdrop-filter` 以适配 macOS WKWebView）。
+  三阶玻璃层级：`--glass-bg-subtle`（次级）/ `--glass-bg-panel`（卡片）/ `--glass-bg-elevated`（悬浮与弹窗），
+  边缘以 1px `--glass-border` + 顶部内高光 `inset 0 1px 0 var(--glass-specular)` 模拟镜面反光。
+- **Design Tokens 驱动**：所有配色、圆角、字号、间距、模糊度统一收敛在 `src/styles/tokens.css`；
+  材质工具类（`.glass-panel` / `.glass-elevated` / `.glass-pill` / `.glass-button` / `.glass-input`）
+  位于 `src/styles/glass.css`。两者均禁止出现硬编码色值，天然支持跟随系统及手动切换亮/暗主题。
+- **降级与无障碍**：不支持 `backdrop-filter` 时回退为高不透明度实色；
+  `prefers-reduced-transparency: reduce` 自动关闭模糊；`prefers-reduced-motion: reduce` 关闭呼吸灯等动效。
 - **零歧义错误反馈**：端口被系统 mDNS 占用、跨境代理未启动或 YAML 生成失败时，必须给出可直接执行的修复建议。
 - **常驻无感**：点击窗口关闭按钮默认隐藏至系统托盘；退出应用前必须清理子进程，不留僵尸进程。

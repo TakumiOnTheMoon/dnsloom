@@ -23,10 +23,10 @@
 
   /* ---- 中性色（亮色主题） ---- */
   --dl-color-bg: #f5f7fa;
-  --dl-color-bg-elevated: #ffffff;
-  --dl-color-bg-inset: #eef1f5;
-  --dl-color-border: #dfe4ea;
-  --dl-color-border-strong: #c8cfd8;
+  --dl-color-bg-elevated: rgba(255, 255, 255, 0.66);
+  --dl-color-bg-inset: rgba(255, 255, 255, 0.42);
+  --dl-color-border: rgba(120, 140, 170, 0.22);
+  --dl-color-border-strong: rgba(120, 140, 170, 0.34);
   --dl-color-text: #1f2430;
   --dl-color-text-secondary: #5b6472;
   --dl-color-text-muted: #8b94a3;
@@ -83,6 +83,48 @@
   --dl-z-overlay: 100;
   --dl-z-modal: 200;
 
+  /* ======================================================================
+     Apple Liquid Glass 材质令牌（亮色）
+     ====================================================================== */
+  --glass-blur: 24px;
+  --glass-blur-heavy: 36px;
+  --glass-saturate: 180%;
+  --glass-backdrop: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  --glass-backdrop-heavy: blur(var(--glass-blur-heavy)) saturate(var(--glass-saturate));
+
+  --glass-bg-subtle: rgba(255, 255, 255, 0.42);
+  --glass-bg-panel: rgba(255, 255, 255, 0.66);
+  --glass-bg-elevated: rgba(255, 255, 255, 0.82);
+  /* 等宽内容区（日志 / YAML / 代码预览）用更高不透明度，保证长文本可读 */
+  --glass-bg-code: rgba(255, 255, 255, 0.86);
+
+  /* 不支持 backdrop-filter / 开启「降低透明度」时的实色回退 */
+  --glass-bg-solid: #ffffff;
+  --glass-bg-solid-subtle: #f2f5fa;
+  --glass-bg-solid-elevated: #ffffff;
+
+  --glass-border: rgba(255, 255, 255, 0.75);
+  --glass-border-strong: rgba(120, 140, 170, 0.32);
+  --glass-specular: rgba(255, 255, 255, 0.92);
+  --glass-inner-glow: rgba(255, 255, 255, 0.55);
+  --glass-inset-shadow: rgba(16, 24, 40, 0.08);
+
+  --glass-shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.06), 0 4px 12px rgba(16, 24, 40, 0.06);
+  --glass-shadow-md: 0 8px 24px rgba(16, 24, 40, 0.1), 0 2px 6px rgba(16, 24, 40, 0.06);
+  --glass-shadow-lg: 0 18px 48px rgba(16, 24, 40, 0.16), 0 4px 12px rgba(16, 24, 40, 0.08);
+
+  /* 环境光弥散背景（多点径向渐变 + 底色渐变） */
+  --ambient-canvas:
+    radial-gradient(1100px 760px at 12% 6%, rgba(191, 219, 254, 0.62), transparent 62%),
+    radial-gradient(900px 700px at 88% 10%, rgba(196, 181, 253, 0.42), transparent 64%),
+    radial-gradient(1000px 900px at 50% 104%, rgba(165, 243, 252, 0.38), transparent 62%),
+    linear-gradient(180deg, #f8fafd 0%, #eef2f8 100%);
+
+  /* 流体力学校色：面板 / 控件 / 胶囊 */
+  --radius-panel: 20px;
+  --radius-control: 12px;
+  --radius-pill: 9999px;
+
   color-scheme: light;
 }
 
@@ -104,14 +146,36 @@
     --dl-color-info-soft: rgba(34, 211, 238, 0.16);
 
     --dl-color-bg: #12151c;
-    --dl-color-bg-elevated: #1a1f29;
-    --dl-color-bg-inset: #222835;
-    --dl-color-border: #2c3444;
-    --dl-color-border-strong: #3d4759;
+    --dl-color-bg-elevated: rgba(255, 255, 255, 0.08);
+    --dl-color-bg-inset: rgba(255, 255, 255, 0.05);
+    --dl-color-border: rgba(255, 255, 255, 0.12);
+    --dl-color-border-strong: rgba(255, 255, 255, 0.22);
     --dl-color-text: #eef1f6;
     --dl-color-text-secondary: #a4adbd;
     --dl-color-text-muted: #6f7a8c;
     --dl-color-text-inverse: #10131a;
+
+    /* Apple Liquid Glass 材质令牌（暗色） */
+    --glass-bg-subtle: rgba(255, 255, 255, 0.05);
+    --glass-bg-panel: rgba(255, 255, 255, 0.08);
+    --glass-bg-elevated: rgba(255, 255, 255, 0.13);
+    --glass-bg-code: rgba(10, 14, 20, 0.72);
+    --glass-bg-solid: #171b23;
+    --glass-bg-solid-subtle: #1a1f29;
+    --glass-bg-solid-elevated: #202632;
+    --glass-border: rgba(255, 255, 255, 0.12);
+    --glass-border-strong: rgba(255, 255, 255, 0.22);
+    --glass-specular: rgba(255, 255, 255, 0.22);
+    --glass-inner-glow: rgba(255, 255, 255, 0.12);
+    --glass-inset-shadow: rgba(0, 0, 0, 0.35);
+    --glass-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35), 0 4px 14px rgba(0, 0, 0, 0.28);
+    --glass-shadow-md: 0 10px 30px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.3);
+    --glass-shadow-lg: 0 22px 56px rgba(0, 0, 0, 0.55), 0 6px 16px rgba(0, 0, 0, 0.35);
+    --ambient-canvas:
+      radial-gradient(1100px 800px at 10% 0%, rgba(37, 99, 235, 0.3), transparent 62%),
+      radial-gradient(900px 700px at 92% 8%, rgba(139, 92, 246, 0.24), transparent 64%),
+      radial-gradient(1000px 900px at 50% 108%, rgba(34, 211, 238, 0.2), transparent 62%),
+      linear-gradient(180deg, #0e131b 0%, #090c12 100%);
 
     color-scheme: dark;
   }
@@ -133,14 +197,36 @@
   --dl-color-info-soft: rgba(34, 211, 238, 0.16);
 
   --dl-color-bg: #12151c;
-  --dl-color-bg-elevated: #1a1f29;
-  --dl-color-bg-inset: #222835;
-  --dl-color-border: #2c3444;
-  --dl-color-border-strong: #3d4759;
+  --dl-color-bg-elevated: rgba(255, 255, 255, 0.08);
+  --dl-color-bg-inset: rgba(255, 255, 255, 0.05);
+  --dl-color-border: rgba(255, 255, 255, 0.12);
+  --dl-color-border-strong: rgba(255, 255, 255, 0.22);
   --dl-color-text: #eef1f6;
   --dl-color-text-secondary: #a4adbd;
   --dl-color-text-muted: #6f7a8c;
   --dl-color-text-inverse: #10131a;
+
+  /* Apple Liquid Glass 材质令牌（暗色） */
+  --glass-bg-subtle: rgba(255, 255, 255, 0.05);
+  --glass-bg-panel: rgba(255, 255, 255, 0.08);
+  --glass-bg-elevated: rgba(255, 255, 255, 0.13);
+  --glass-bg-code: rgba(10, 14, 20, 0.72);
+  --glass-bg-solid: #171b23;
+  --glass-bg-solid-subtle: #1a1f29;
+  --glass-bg-solid-elevated: #202632;
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-border-strong: rgba(255, 255, 255, 0.22);
+  --glass-specular: rgba(255, 255, 255, 0.22);
+  --glass-inner-glow: rgba(255, 255, 255, 0.12);
+  --glass-inset-shadow: rgba(0, 0, 0, 0.35);
+  --glass-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35), 0 4px 14px rgba(0, 0, 0, 0.28);
+  --glass-shadow-md: 0 10px 30px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.3);
+  --glass-shadow-lg: 0 22px 56px rgba(0, 0, 0, 0.55), 0 6px 16px rgba(0, 0, 0, 0.35);
+  --ambient-canvas:
+    radial-gradient(1100px 800px at 10% 0%, rgba(37, 99, 235, 0.3), transparent 62%),
+    radial-gradient(900px 700px at 92% 8%, rgba(139, 92, 246, 0.24), transparent 64%),
+    radial-gradient(1000px 900px at 50% 108%, rgba(34, 211, 238, 0.2), transparent 62%),
+    linear-gradient(180deg, #0e131b 0%, #090c12 100%);
 
   color-scheme: dark;
 }

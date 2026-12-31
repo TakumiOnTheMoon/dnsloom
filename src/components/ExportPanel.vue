@@ -75,7 +75,7 @@ void load();
 </script>
 
 <template>
-  <section class="export">
+  <section class="export glass-panel">
     <header class="export__head">
       <h2 class="export__title">导出客户端对接配置</h2>
       <p class="export__subtitle">
@@ -233,7 +233,7 @@ void load();
   padding: var(--dl-space-3);
   border: 1px solid var(--dl-color-border);
   border-radius: var(--dl-radius-md);
-  background: var(--dl-color-bg-inset);
+  background: var(--glass-bg-code);
   color: var(--dl-color-text);
   font-family: var(--dl-font-family-mono);
   font-size: var(--dl-font-size-xs);

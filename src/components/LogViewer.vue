@@ -75,7 +75,7 @@ onUnmounted(stopTimer);
 </script>
 
 <template>
-  <section class="logs">
+  <section class="logs glass-panel">
     <header class="logs__head">
       <div>
         <h2 class="logs__title">MosDNS 实时日志</h2>
@@ -244,7 +244,7 @@ onUnmounted(stopTimer);
 .logs__list {
   border: 1px solid var(--dl-color-border);
   border-radius: var(--dl-radius-md);
-  background: var(--dl-color-bg-inset);
+  background: var(--glass-bg-code);
   overflow: hidden;
 }
 

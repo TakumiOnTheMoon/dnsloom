@@ -16,7 +16,7 @@ withDefaults(defineProps<Props>(), {
 </script>
 
 <template>
-  <section class="status-card" :data-status="status">
+  <section class="status-card glass-panel" :data-status="status">
     <header class="status-card__header">
       <span class="status-card__dot" aria-hidden="true" />
       <h2 class="status-card__title">{{ title }}</h2>
@@ -37,15 +37,17 @@ withDefaults(defineProps<Props>(), {
   gap: var(--dl-space-2);
   padding: var(--dl-space-4);
   border: 1px solid var(--dl-color-border);
-  border-radius: var(--dl-radius-lg);
+  border-radius: var(--radius-panel);
   background: var(--dl-color-bg-elevated);
-  box-shadow: var(--dl-shadow-sm);
-  transition: border-color var(--dl-transition-fast), box-shadow var(--dl-transition-fast);
+  box-shadow: var(--glass-shadow-sm), inset 0 1px 0 var(--glass-specular);
+  transition: border-color var(--dl-transition-fast), box-shadow var(--dl-transition-fast),
+    transform var(--dl-transition-fast);
   min-width: 0;
 }
 
 .status-card:hover {
-  box-shadow: var(--dl-shadow-md);
+  box-shadow: var(--glass-shadow-md), inset 0 1px 0 var(--glass-specular);
+  transform: translateY(-1px);
 }
 
 .status-card__header {
@@ -62,8 +64,28 @@ withDefaults(defineProps<Props>(), {
   flex: 0 0 auto;
 }
 
+/* 运行中 / 正常状态：指示点呼吸灯微效 */
 .status-card[data-status='success'] .status-card__dot {
   background: var(--dl-color-success);
+  animation: glass-breathe 2.6s ease-in-out infinite;
+}
+
+@keyframes glass-breathe {
+  0%,
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 0 0 var(--dl-color-success-soft);
+  }
+  50% {
+    opacity: 0.72;
+    box-shadow: 0 0 0 4px var(--dl-color-success-soft);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status-card[data-status='success'] .status-card__dot {
+    animation: none;
+  }
 }
 
 .status-card[data-status='warning'] .status-card__dot {

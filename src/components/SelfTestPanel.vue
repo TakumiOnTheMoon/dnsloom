@@ -38,7 +38,7 @@ async function run() {
 </script>
 
 <template>
-  <section class="selftest">
+  <section class="selftest glass-panel">
     <header class="selftest__head">
       <div>
         <h2 class="selftest__title">防泄漏自检</h2>

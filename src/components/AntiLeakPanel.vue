@@ -38,7 +38,7 @@ function parseDomains(text: string): string[] {
 </script>
 
 <template>
-  <section class="panel">
+  <section class="panel glass-panel">
     <h2 class="panel__title">防泄漏策略</h2>
 
     <div class="panel__group">

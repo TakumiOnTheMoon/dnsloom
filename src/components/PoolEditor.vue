@@ -84,7 +84,7 @@ function num(e: Event, fallback: number): number {
       共 {{ pools.length }} 个池 / {{ totalEnabled }} 个已启用上游
     </p>
 
-    <section v-for="(pool, pi) in pools" :key="pool.id" class="pool">
+    <section v-for="(pool, pi) in pools" :key="pool.id" class="pool glass-panel">
       <header class="pool__head">
         <div class="pool__title-wrap">
           <span class="pool__badge">{{ pool.id }}</span>
